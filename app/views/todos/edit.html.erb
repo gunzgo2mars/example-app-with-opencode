@@ -1,0 +1,41 @@
+<% content_for :title, "Edit Todo" %>
+
+<h1>Edit Todo</h1>
+
+<%= form_with(model: @todo, url: todo_path(@todo, view_mode: params[:view_mode]), local: true) do |form| %>
+  <% if @todo.errors.any? %>
+    <div class="alert alert-danger">
+      <h4><%= pluralize(@todo.errors.count, "error") %> prohibited this todo from being saved:</h4>
+      <ul>
+        <% @todo.errors.each do |error| %>
+          <li><%= error.full_message %></li>
+        <% end %>
+      </ul>
+    </div>
+  <% end %>
+
+  <div class="mb-3">
+    <%= form.label :title, class: "form-label" %>
+    <%= form.text_field :title, class: "form-control", required: true %>
+  </div>
+
+  <div class="mb-3">
+    <%= form.label :description, class: "form-label" %>
+    <%= form.text_area :description, class: "form-control" %>
+  </div>
+
+  <div class="mb-3">
+    <%= form.label :due_date, class: "form-label" %>
+    <%= form.date_field :due_date, class: "form-control", required: true %>
+  </div>
+
+  <div class="mb-3 form-check">
+    <%= form.check_box :status, class: "form-check-input" %>
+    <%= form.label :status, class: "form-check-label" %>
+  </div>
+
+  <div class="mb-3">
+    <%= form.submit "Update Todo", class: "btn btn-primary" %>
+    <%= link_to "Cancel", todos_path(view: params[:view_mode]), class: "btn btn-secondary" %>
+  </div>
+<% end %>

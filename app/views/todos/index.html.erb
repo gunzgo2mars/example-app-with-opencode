@@ -1,0 +1,54 @@
+<% content_for :title, "Todos - #{@view_mode.capitalize}" %>
+
+<ul class="nav nav-tabs mb-4">
+  <li class="nav-item">
+    <a class="nav-link <%= 'active' if @view_mode == 'day' %>" href="<%= todos_path(view: 'day') %>">Day</a>
+  </li>
+  <li class="nav-item">
+    <a class="nav-link <%= 'active' if @view_mode == 'week' %>" href="<%= todos_path(view: 'week') %>">Week</a>
+  </li>
+  <li class="nav-item">
+    <a class="nav-link <%= 'active' if @view_mode == 'month' %>" href="<%= todos_path(view: 'month') %>">Month</a>
+  </li>
+</ul>
+
+<div class="d-flex justify-content-between align-items-center mb-4">
+  <h2><%= @view_mode.capitalize %> Todos</h2>
+  <%= link_to "New Todo", new_todo_path(view_mode: @view_mode), class: "btn btn-primary" %>
+</div>
+
+<% if @todos.any? %>
+  <div class="list-group">
+    <% @todos.each do |todo| %>
+      <div class="list-group-item list-group-item-action d-flex justify-content-between align-items-center">
+        <div class="ms-2 me-auto">
+          <div class="fw-bold <%= 'text-decoration-line-through text-muted' if todo.status? %>">
+            <%= todo.title %>
+          </div>
+          <% if todo.description.present? %>
+            <small class="text-muted"><%= todo.description %></small>
+          <% end %>
+          <br>
+          <small class="text-info">
+            <i class="bi bi-calendar"></i> <%= todo.due_date.strftime("%B %d, %Y") %>
+          </small>
+        </div>
+        <div class="btn-group" role="group">
+          <%= button_to todo.status? ? "Undo" : "Complete", 
+              todo_path(todo, todo: { status: !todo.status }, view_mode: @view_mode), 
+              method: :patch, 
+              class: "btn btn-sm #{todo.status? ? 'btn-warning' : 'btn-success'}" %>
+          <%= link_to "Edit", edit_todo_path(todo, view_mode: @view_mode), class: "btn btn-sm btn-secondary" %>
+          <%= button_to "Delete", todo_path(todo, view_mode: @view_mode), 
+              method: :delete, 
+              data: { confirm: "Are you sure?" }, 
+              class: "btn btn-sm btn-danger" %>
+        </div>
+      </div>
+    <% end %>
+  </div>
+<% else %>
+  <div class="alert alert-info">
+    No todos for this <%= @view_mode %>. <%= link_to "Create one!", new_todo_path(view_mode: @view_mode) %>
+  </div>
+<% end %>
